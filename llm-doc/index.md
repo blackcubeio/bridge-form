@@ -11,13 +11,14 @@
 | Bases | `Field\AbstractField` (extends `Yiisoft\Form\Field\Base\InputField`), `Field\AbstractItemList` (extends `AbstractField`), `Field\AbstractButton` (extends `Yiisoft\Form\Field\Base\PartsField`) |
 | Traits | `Traits\AttributesTrait`, `WrapperAttributesTrait`, `FieldDataTrait`, `FloatingLabelTrait`, `RenderViewTrait` |
 | Config | `RequiredConfig`: the mark of a required field, set once with `AbstractField::setRequiredConfig()` |
+| Rules | `ValidationRulesEnricher`: what the validation rules give to `Input` and `Textarea`, delegated to `Yiisoft\FormModel\ValidationRulesEnricher` |
 | Requires | PHP ^8.2, `blackcube/bridge-form-model` ^1.0, `blackcube/html` ^1.0, `yiisoft/form` ^1.5, `yiisoft/form-model` ^1.1, `yiisoft/widget` ^2.2 |
 | Yii config | none |
 | License | BSD-3-Clause |
 
 ## Rules
 
-- A field bound to a model: `Input::create($model, 'email')` (`src/Field/Input.php:63-72`) sets `inputData(new FormModelInputData($model, $property))` then `fieldParts()`: hint and error become `<p>` with ids `<id>-description` and `<id>-error`, the ones `aria-describedby` points at (`src/Field/AbstractField.php:66-105`). Without a model: `Input::widget()->name('email')`.
+- A field bound to a model: `Input::create($model, 'email')` (`src/Field/Input.php:64-73`) sets `inputData(new FormModelInputData($model, $property))` then `fieldParts()`: hint and error become `<p>` with ids `<id>-description` and `<id>-error`, the ones `aria-describedby` points at (`src/Field/AbstractField.php:66-105`). Without a model: `Input::widget()->name('email')`.
 - The field renders the whole block: template `{label}\n{input}\n{hint}\n{error}`, input container `div` (`AbstractField.php:40-42`). `Toggle` puts the input first (`src/Field/Toggle.php:37`); the buttons render `{input}` alone, without container (`src/Field/AbstractButton.php:38-39`).
 - No class by default: every class hook returns `[]`. The caller's classes — `class()`, `inputClass()` — replace the component ones (`AbstractField::fieldClasses()`, `:54-59`, on `AttributesTrait::$classesReplaced`, `src/Traits/AttributesTrait.php:40`); the adding setters add to them.
 - Attributes: `AttributesTrait` mirrors `Blackcube\Html\Tag\Base\Tag` on the main element (`attribute()`, `attributes()`, `addAttributes()`, `unionAttributes()`, `id()`, `addClass()`, `class()`, `addStyle()`, `removeStyle()`); `WrapperAttributesTrait` the same, prefixed `wrapper`, on the wrapper; `FieldDataTrait::fieldData(['key' => 'value'])` renders `data-key="value"` on the field element.

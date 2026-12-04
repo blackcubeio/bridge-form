@@ -56,6 +56,18 @@ echo Input::widget()->name('email')->email()->render();
 
 Le rendu produit le bloc complet : libellé, champ, aide, erreur.
 
+`Input` et `Textarea` peuvent reprendre ce que disent les règles de
+validation de la propriété, `required`, `minlength`, `maxlength`, `pattern`,
+`min`, `max` :
+
+```php
+echo Input::create($model, 'email')->email()->enrichFromValidationRules()->render();
+```
+
+C'est éteint par défaut, comme dans yiisoft/form. La correspondance entre
+une règle et un attribut est celle de `yiisoft/form-model` ; un attribut posé
+par l'appel l'emporte sur celui que donnent les règles.
+
 Dans une liste, `RadioList` ou `CheckboxList`, chaque item prend un
 identifiant que yiisoft génère à partir de celui du champ
 (`Html::generateId()`). Une application qui veut des identifiants qui se

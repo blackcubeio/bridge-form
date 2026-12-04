@@ -54,6 +54,17 @@ echo Input::widget()->name('email')->email()->render();
 
 The rendering produces the whole block: label, field, hint, error.
 
+`Input` and `Textarea` can take what the validation rules of the property
+say, `required`, `minlength`, `maxlength`, `pattern`, `min`, `max`:
+
+```php
+echo Input::create($model, 'email')->email()->enrichFromValidationRules()->render();
+```
+
+It is off by default, as in yiisoft/form. The mapping from a rule to an
+attribute is the one of `yiisoft/form-model`; an attribute set by the call
+wins over the one the rules give.
+
 In a list, `RadioList` or `CheckboxList`, each item takes an id that yiisoft
 generates from the one of the field (`Html::generateId()`). An application
 that wants sequential ids, 1, 2, 3, sets `IdGenerator::$useSeed = false` at
