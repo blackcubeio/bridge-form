@@ -15,6 +15,7 @@ use Yiisoft\FormModel\FormModelInputData;
 use Blackcube\BridgeForm\Traits\FieldDataTrait;
 use Blackcube\BridgeForm\Traits\FloatingLabelTrait;
 use Blackcube\BridgeForm\Traits\WrapperAttributesTrait;
+use Blackcube\BridgeForm\ValidationRulesEnricher;
 use Yiisoft\Form\Field\Base\EnrichFromValidationRules\EnrichFromValidationRulesInterface;
 use Yiisoft\Form\Field\Base\EnrichFromValidationRules\EnrichFromValidationRulesTrait;
 use Yiisoft\Form\Field\Base\Placeholder\PlaceholderInterface;
@@ -214,6 +215,27 @@ class Input extends AbstractField implements EnrichFromValidationRulesInterface,
         return $new;
     }
 
+    public function getType(): string
+    {
+        return $this->type;
+    }
+
+    /**
+     * Asks the enricher what the validation rules of the property give to the
+     * field: required, minlength, maxlength, pattern, min, max.
+     *
+     * Nothing happens until enrichFromValidationRules() is called. The enricher
+     * of the package is the one used unless validationRulesEnricher() sets
+     * another.
+     */
+    protected function beforeRender(): void
+    {
+        if ($this->enrichFromValidationRules === true) {
+            $enricher = $this->validationRulesEnricher ?? new ValidationRulesEnricher();
+            $this->enrichment = $enricher->process($this, $this->getInputData()->getValidationRules()) ?? [];
+        }
+    }
+
     protected function prepareInputAttributes(array &$attributes): void
     {
         $describedBy = $this->describedById();
@@ -257,8 +279,10 @@ class Input extends AbstractField implements EnrichFromValidationRulesInterface,
         $value = $this->getValue();
         $required = $this->required;
 
+        // What the rules give comes first: an attribute set by the call wins over it.
         $defaults = [
             'type' => $this->type,
+            ...($this->enrichment['inputAttributes'] ?? []),
             ...$this->getInputAttributes(),
         ];
 

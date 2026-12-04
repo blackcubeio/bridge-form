@@ -20,6 +20,7 @@ use Blackcube\BridgeForm\Field\Toggle;
 use Blackcube\BridgeForm\Field\Upload;
 use Blackcube\BridgeForm\Tests\Support\ModelTester;
 use Blackcube\BridgeForm\Tests\Support\ProfilForm;
+use Yiisoft\Validator\Validator;
 
 /**
  * The fields render native HTML: ask for a field, look at what comes out.
@@ -108,6 +109,83 @@ class ChampsCest
         $I->assertStringContainsString('<textarea', $html);
         $I->assertStringContainsString('rows="6"', $html);
         $I->assertStringContainsString('Hello', $html);
+    }
+
+    public function theRulesReachTheField(ModelTester $I): void
+    {
+        $I->wantTo('give the field what the validation rules of its property say');
+
+        $html = Input::create(new ProfilForm(), 'nom')->enrichFromValidationRules()->render();
+
+        $I->assertStringContainsString(' required', $html);
+        $I->assertStringContainsString('minlength="2"', $html);
+        $I->assertStringContainsString('maxlength="60"', $html);
+    }
+
+    public function theRulesStayOutUntilAsked(ModelTester $I): void
+    {
+        $I->wantTo('check that a field is not enriched unless the call asks for it');
+
+        $html = Input::create(new ProfilForm(), 'nom')->render();
+
+        $I->assertStringNotContainsString(' required', $html);
+        $I->assertStringNotContainsString('minlength', $html);
+        $I->assertStringNotContainsString('maxlength', $html);
+    }
+
+    public function theCallWinsOverTheRules(ModelTester $I): void
+    {
+        $I->wantTo('check that an attribute set by the call wins over the one the rules give');
+
+        $html = Input::create(new ProfilForm(), 'nom')
+            ->enrichFromValidationRules()
+            ->attribute('maxlength', 20)
+            ->render();
+
+        $I->assertStringContainsString('maxlength="20"', $html);
+        $I->assertStringNotContainsString('maxlength="60"', $html);
+    }
+
+    public function theTypeDecidesWhatTheRulesGive(ModelTester $I): void
+    {
+        $I->wantTo('check that a field is enriched as the yiisoft field of its type');
+
+        $email = Input::create(new ProfilForm(), 'courriel')->email()->enrichFromValidationRules()->render();
+        $hidden = Input::create(new ProfilForm(), 'nom')->hidden()->enrichFromValidationRules()->render();
+
+        $I->assertStringContainsString(' required', $email);
+        $I->assertStringNotContainsString(' required', $hidden);
+        $I->assertStringNotContainsString('maxlength', $hidden);
+    }
+
+    public function textareaFollowsTheRules(ModelTester $I): void
+    {
+        $I->wantTo('give the text area what the validation rules of its property say');
+
+        $enriched = Textarea::create(new ProfilForm(), 'presentation')->enrichFromValidationRules()->render();
+        $plain = Textarea::create(new ProfilForm(), 'presentation')->render();
+
+        $I->assertStringContainsString('maxlength="500"', $enriched);
+        $I->assertStringNotContainsString('maxlength', $plain);
+    }
+
+    public function textareaSaysWhenItIsInvalid(ModelTester $I): void
+    {
+        $I->wantTo('check that an invalid text area says so and points at its error');
+
+        $invalidForm = new ProfilForm(presentation: str_repeat('a', 501));
+        (new Validator())->validate($invalidForm);
+        $validForm = new ProfilForm(presentation: 'Hello');
+        (new Validator())->validate($validForm);
+
+        $invalid = Textarea::create($invalidForm, 'presentation')->render();
+        $valid = Textarea::create($validForm, 'presentation')->render();
+
+        $I->assertStringContainsString('aria-invalid="true"', $invalid);
+        $I->assertStringContainsString('aria-describedby="profilform-presentation-error"', $invalid);
+        $I->assertStringContainsString('<p id="profilform-presentation-error"', $invalid);
+        $I->assertStringNotContainsString('aria-invalid', $valid);
+        $I->assertStringNotContainsString('aria-describedby', $valid);
     }
 
     public function selectRendersANativeSelect(ModelTester $I): void

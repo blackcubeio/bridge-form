@@ -48,6 +48,9 @@ class ProfilForm extends FormModel implements RulesProviderInterface
                 new Required(),
                 new Email(),
             ],
+            'presentation' => [
+                new Length(max: 500),
+            ],
         ];
     }
 
