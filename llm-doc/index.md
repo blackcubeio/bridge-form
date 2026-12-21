@@ -12,7 +12,7 @@
 | Traits | `Traits\AttributesTrait`, `WrapperAttributesTrait`, `FieldDataTrait`, `FloatingLabelTrait`, `RenderViewTrait` |
 | Config | `RequiredConfig`: the mark of a required field, set once with `AbstractField::setRequiredConfig()` |
 | Rules | `ValidationRulesEnricher`: what the validation rules give to `Input` and `Textarea`, delegated to `Yiisoft\FormModel\ValidationRulesEnricher` |
-| Requires | PHP ^8.2, `blackcube/bridge-form-model` ^1.0, `blackcube/html` ^1.0, `yiisoft/form` ^1.5, `yiisoft/form-model` ^1.1, `yiisoft/widget` ^2.2 |
+| Requires | PHP ^8.2, `blackcube/bridge-form-model` ^1.0, `blackcube/html` ^1.0, `yiisoft/form` ^1.5, `yiisoft/form-model` ^1.1, `yiisoft/validator` ^2.6, `yiisoft/widget` ^2.2 |
 | Yii config | none |
 | License | BSD-3-Clause |
 
