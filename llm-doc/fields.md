@@ -4,16 +4,17 @@ All fields extend `AbstractField` (`Yiisoft\Form\Field\Base\InputField`) unless 
 
 ## 1. `Input` (`src/Field/Input.php`)
 
-- Types: `type(string)`, `text()`, `password()`, `email()`, `number()`, `date()`, `telephone()` (`tel`), `hidden()` — hidden drops the template to `{input}` and the container (`:123-131`).
-- State: `disabled()`, `readonly()`, `required()`; aria: `ariaLabelledBy(...)`, `ariaDescribedBy(...)`; `autocomplete(string)`, otherwise implicit by type: `email` → `email`, `password` → `current-password`, `tel` → `tel` (`:365-373`).
-- A `DateTimeImmutable` value renders `Y-m-d` for `date`, `Y-m-d\TH:i` for `datetime-local` (`:304-310`).
-- `aria-invalid="true"` when the input data carries errors (`:269-271`); validation class through `ValidationClassTrait`.
+- Types: `type(string)`, `text()`, `password()`, `email()`, `number()`, `date()`, `telephone()` (`tel`), `hidden()` — hidden drops the template to `{input}` and the container (`:124-132`); `getType()` returns the type.
+- State: `disabled()`, `readonly()`, `required()`; aria: `ariaLabelledBy(...)`, `ariaDescribedBy(...)`; `autocomplete(string)`, otherwise implicit by type: `email` → `email`, `password` → `current-password`, `tel` → `tel` (`:389-397`).
+- Rules: `enrichFromValidationRules()` gives the input what the validation rules of its property say — `required`, `minlength`, `maxlength`, `pattern`, `min`, `max`, by type (§11) — in `beforeRender()` (`:231-237`). Off by default; an attribute set by the call wins (`:283-287`).
+- A `DateTimeImmutable` value renders `Y-m-d` for `date`, `Y-m-d\TH:i` for `datetime-local` (`:328-334`).
+- `aria-invalid="true"` when the input data carries errors (`:293-295`); validation class through `ValidationClassTrait`.
 - Floating label: `floatingLabel(string|Label)` (`FloatingLabelTrait`) wraps label and control in one `div`.
 - Hooks: `prepareClasses()`, `prepareFloatingInputClasses()`, `getFloatingOutlineColorClass()`, `getFloatingFocusWithinOutlineColorClass()`, `floatingLabelClasses()`, `prepareFloatingWrapperClasses()`.
 
 ## 2. `Textarea` (`src/Field/Textarea.php`)
 
-`placeholder()`, `rows()`, `cols()`, `disabled()`, `readonly()`, `required()`, `ariaLabelledBy()`, `ariaDescribedBy()`; floating label as `Input`. Hooks: `prepareClasses()`, `prepareFloatingTextareaClasses()`, `getFloatingTextareaColorClasses()`, `getFloatingWrapperColorClasses()`.
+`placeholder()`, `rows()`, `cols()`, `disabled()`, `readonly()`, `required()`, `ariaLabelledBy()`, `ariaDescribedBy()`; floating label as `Input`. `enrichFromValidationRules()` as `Input`: `required`, `minlength`, `maxlength` (`:181-187`). `aria-invalid="true"` when the input data carries errors (`:238-240`); `aria-describedby` points at the error, or at the hint, unless `ariaDescribedBy()` sets it (`:258-261`). Hooks: `prepareClasses()`, `prepareFloatingTextareaClasses()`, `getFloatingTextareaColorClasses()`, `getFloatingWrapperColorClasses()`.
 
 ## 3. `Select` (`src/Field/Select.php`)
 
@@ -55,6 +56,15 @@ A checkbox drawn as a switch: template `{input}\n{label}\n{hint}\n{error}`, no i
 
 `ButtonGroup` (`src/Field/ButtonGroup.php`) — a `Widget`: `addButton(Widget|Tag)` takes a form button (a `Yiisoft\Widget\Widget`) or an anchor (a `Blackcube\Html\Tag\Base\Tag`), `buttons(array)`; `renderButton()` per position calls `class(...)` and `render()` on each item. Hooks: `itemClasses()`, `getRingColorClass()`, `getHoverColorClass()`, `getTextColorClass()`, `prepareClasses()`.
 
-## 11. Measured
+## 11. `ValidationRulesEnricher` (`src/ValidationRulesEnricher.php`)
 
-`tests/Model/ChampsCest.php`, `ToggleCest.php` (25 tests): each field renders its native tag, name, value, label, hint and error; the toggle checked state follows the model value.
+Implements `Yiisoft\Form\ValidationRulesEnricherInterface`. `Input` and `Textarea` use it in `beforeRender()` when `enrichFromValidationRules()` is on and `validationRulesEnricher()` sets no other.
+
+- The mapping rule → attribute is not here: `process()` (`:67-77`) calls `Yiisoft\FormModel\ValidationRulesEnricher`, given to the constructor (`:62-65`). That enricher recognises the yiisoft fields only, by their class.
+- What is specific to the package: `makeEquivalentField()` (`:84-100`) builds the yiisoft field a field of the package stands for. `Textarea` → `Yiisoft\Form\Field\Textarea`; `Input` by type, `INPUT_EQUIVALENTS` (`:49-60`): `text` → `Text`, `email` → `Email`, `password` → `Password`, `tel` → `Telephone`, `url` → `Url`, `number` → `Number`, `range` → `Range`, `date` → `Date`, `datetime-local` → `DateTimeLocal`, `time` → `Time`. The equivalent is never rendered.
+- A type that is not listed (`hidden`) and the other fields are not enriched: `process()` returns `null`.
+- To extend: subclass and override `INPUT_EQUIVALENTS` or `makeEquivalentField()`; pass it with `validationRulesEnricher()` or through the theme of `yiisoft/form`.
+
+## 12. Measured
+
+`tests/Model/ChampsCest.php`, `ToggleCest.php` (31 tests): each field renders its native tag, name, value, label, hint and error; the toggle checked state follows the model value; `Input` and `Textarea` carry what the rules give only when asked, an attribute set by the call wins, an invalid `Textarea` says so and points at its error.

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -20,7 +20,7 @@ use Yiisoft\Validator\RulesProviderInterface;
  * A real form model, with its properties, its rules and its labels. The
  * fields read it as they would read any model.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -47,6 +47,9 @@ class ProfilForm extends FormModel implements RulesProviderInterface
             'courriel' => [
                 new Required(),
                 new Email(),
+            ],
+            'presentation' => [
+                new Length(max: 500),
             ],
         ];
     }

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -15,6 +15,9 @@ use Yiisoft\FormModel\FormModelInputData;
 use Blackcube\BridgeForm\Traits\FieldDataTrait;
 use Blackcube\BridgeForm\Traits\FloatingLabelTrait;
 use Blackcube\BridgeForm\Traits\WrapperAttributesTrait;
+use Blackcube\BridgeForm\ValidationRulesEnricher;
+use Yiisoft\Form\Field\Base\EnrichFromValidationRules\EnrichFromValidationRulesInterface;
+use Yiisoft\Form\Field\Base\EnrichFromValidationRules\EnrichFromValidationRulesTrait;
 use Blackcube\Html\Html;
 
 /**
@@ -25,15 +28,16 @@ use Blackcube\Html\Html;
  *   Textarea::create()->name('message')->rows(6)->floatingLabel('Message')->render()
  *   Textarea::create($model, 'message')->render()
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
-class Textarea extends AbstractField
+class Textarea extends AbstractField implements EnrichFromValidationRulesInterface
 {
     use FieldDataTrait;
     use FloatingLabelTrait;
     use WrapperAttributesTrait;
+    use EnrichFromValidationRulesTrait;
 
     private ?string $name = null;
     private ?string $value = null;
@@ -167,6 +171,22 @@ class Textarea extends AbstractField
     }
 
     /**
+     * Asks the enricher what the validation rules of the property give to the
+     * field: required, minlength, maxlength.
+     *
+     * Nothing happens until enrichFromValidationRules() is called. The enricher
+     * of the package is the one used unless validationRulesEnricher() sets
+     * another.
+     */
+    protected function beforeRender(): void
+    {
+        if ($this->enrichFromValidationRules === true) {
+            $enricher = $this->validationRulesEnricher ?? new ValidationRulesEnricher();
+            $this->enrichment = $enricher->process($this, $this->getInputData()->getValidationRules()) ?? [];
+        }
+    }
+
+    /**
      * Renders the textarea
      */
     protected function generateInput(): string
@@ -193,8 +213,10 @@ class Textarea extends AbstractField
         $placeholder = $this->placeholder ?? $inputData->getPlaceholder();
         $required = $this->required;
 
+        // What the rules give comes first: an attribute set by the call wins over it.
         $defaults = [
             'rows' => $this->rows,
+            ...($this->enrichment['inputAttributes'] ?? []),
         ];
 
         if ($name !== null) {
@@ -213,6 +235,10 @@ class Textarea extends AbstractField
             $defaults['cols'] = $this->cols;
         }
 
+        if ($inputData->getValidationErrors() !== []) {
+            $defaults['aria-invalid'] = 'true';
+        }
+
         if ($this->disabled === true) {
             $defaults['disabled'] = true;
         }
@@ -229,8 +255,9 @@ class Textarea extends AbstractField
             $defaults['aria-labelledby'] = $this->labelledBy;
         }
 
-        if ($this->describedBy !== null) {
-            $defaults['aria-describedby'] = $this->describedBy;
+        $describedBy = $this->describedBy ?? $this->describedById();
+        if ($describedBy !== null) {
+            $defaults['aria-describedby'] = $describedBy;
         }
 
         $attributes = $this->prepareTagAttributes($defaults);

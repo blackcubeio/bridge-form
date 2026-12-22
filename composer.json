@@ -29,9 +29,10 @@
     "require": {
         "php": "^8.2",
         "blackcube/bridge-form-model": "^1.0",
+        "blackcube/html": "^1.0",
         "yiisoft/form": "^1.5",
         "yiisoft/form-model": "^1.1",
-        "blackcube/html": "^1.0",
+        "yiisoft/validator": "^2.6",
         "yiisoft/widget": "^2.2"
     },
     "require-dev": {
@@ -55,7 +56,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-devel": "1.x-dev"
+            "dev-devel": "2.x-dev"
         }
     },
     "config": {

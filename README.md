@@ -27,7 +27,9 @@ everything `yiisoft/form` provides, assembled into a block ready to render.
 
 It renders nothing but native HTML: an `input`, a `textarea`, a `select` with
 its `optgroup`, a checkbox, a radio button, a file field. No CSS class, no
-icon, nothing drawn.
+icon, nothing drawn, except `Radio` with a description, which writes
+`relative flex items-start`, `flex h-6 items-center` and `ml-3 text-sm/6` on
+its wrappers.
 
 ```
 blackcube/html                the tags
@@ -54,10 +56,21 @@ echo Input::widget()->name('email')->email()->render();
 
 The rendering produces the whole block: label, field, hint, error.
 
-In a list, `RadioList` or `CheckboxList`, each item takes an id that yiisoft
-generates from the one of the field (`Html::generateId()`). An application
-that wants sequential ids, 1, 2, 3, sets `IdGenerator::$useSeed = false` at
-bootstrap.
+`Input` and `Textarea` can take what the validation rules of the property
+say, `required`, `minlength`, `maxlength`, `pattern`, `min`, `max`:
+
+```php
+echo Input::create($model, 'email')->email()->enrichFromValidationRules()->render();
+```
+
+It is off by default, as in yiisoft/form. The mapping from a rule to an
+attribute is the one of `yiisoft/form-model`; an attribute set by the call
+wins over the one the rules give.
+
+In a list, `RadioList` or `CheckboxList`, each item takes an id that
+`Blackcube\Html\IdGenerator` generates from the one of the field
+(`Html::generateId()`). An application that wants sequential ids, 1, 2, 3,
+sets `IdGenerator::$useSeed = false` at bootstrap.
 
 ## The fields
 
@@ -92,8 +105,10 @@ class Input extends \Blackcube\BridgeForm\Field\Input
 }
 ```
 
-When the call sets its own classes, `inputClass()`, `class()`, they replace
-the ones of the component; the adding setters add to them.
+In `Input`, `Select`, `Checkbox` and `Upload`, when the call sets its own
+classes, `inputClass()`, `class()`, they replace the ones of the component;
+`Textarea` always keeps the ones of the component and adds the call's; the
+adding setters add to them.
 
 The fields that go beyond native HTML, an icon inside the field, a search
 panel, a drop zone, are built the same way: inherit and render your own. That
@@ -109,7 +124,7 @@ vendor/bin/codecept run
 
 BSD-3-Clause. See [LICENSE.md](LICENSE.md).
 
-Copyright (c) 2026 Blackcube - Philippe Gaultier.
+Copyright (c) 2027 Blackcube - Philippe Gaultier.
 
 ## Author
 
