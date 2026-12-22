@@ -124,7 +124,7 @@ vendor/bin/codecept run
 
 BSD-3-Clause. See [LICENSE.md](LICENSE.md).
 
-Copyright (c) 2026 Blackcube - Philippe Gaultier.
+Copyright (c) 2027 Blackcube - Philippe Gaultier.
 
 ## Author
 
