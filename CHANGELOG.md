@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-23
+
+### Changed
+
+- `Field\Elastic::extractItems()` is `protected`: an interface package overrides it to translate the titles of the
+  list options.
+
 ## [2.0.0] - 2026-12-22
 
 ### Added

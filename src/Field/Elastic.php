@@ -271,7 +271,13 @@ class Elastic
         return [];
     }
 
-    private function extractItems(array $meta): array
+    /**
+     * The options of the list fields: each `items` entry of the meta with a `value` and a `title` gives
+     * `value => title`. Override it to translate the titles.
+     *
+     * @return array<string, string>
+     */
+    protected function extractItems(array $meta): array
     {
         $options = [];
         if (empty($meta['items']) === false && is_array($meta['items']) === true) {
