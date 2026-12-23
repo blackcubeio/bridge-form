@@ -23,7 +23,7 @@ Form fields for Yii 3, in native HTML, without any styling.
 A field of this package assembles the block `yiisoft/form` describes: the label, the input, the hint and the error,
 with the name, the id, the value and the messages read from a model property. It renders native HTML only: an
 `input`, a `textarea`, a `select` with its `optgroup`, a checkbox, a radio button, a file field, a `button`. It sets
-no CSS class. Each visual part has a `protected` hook that returns an empty list; an interface package inherits the
+no CSS class. Each visual part has a `protected` hook that returns an empty list (or an empty string); an interface package inherits the
 field and returns its own classes.
 
 `Elastic` picks the field a `BridgeFormModel` property asks for in its JSON schema meta and renders it.

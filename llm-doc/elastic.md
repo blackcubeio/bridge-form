@@ -20,7 +20,7 @@
 
 - `items` = `extractItems($meta)`, `protected`: each `meta['items'][]` with `value` and `title` becomes `value ⇒ title`; an override translates the titles.
 - `file` / `files`: `meta['fileType']` (comma list) → `accept()`; `$elasticOptions['upload']`, `['preview']`, `['delete']` → `endpoint()`, `previewEndpoint()`, `deleteEndpoint()` on the upload field (the native `Upload` has none of these: the interface package's upload field does).
-- Every branch wraps its field in `Html::div($field, ['class' => implode(' ', $this->blockClasses())])`.
+- Every branch wraps its field in a `div` carrying `blockClasses()`: `Html::div($field, ['class' => implode(' ', $this->blockClasses())])`, or `Html::openTag('div', …)` … `Html::closeTag('div')` in `renderWysiwyg()`.
 
 ## 2. Factories, one per field
 

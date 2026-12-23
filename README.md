@@ -15,9 +15,10 @@ composer require blackcube/bridge-form
 
 ## Requirements
 
-- PHP 8.2
-- yiisoft/form, yiisoft/form-model, yiisoft/widget
-- blackcube/html, blackcube/bridge-form-model
+- PHP ^8.2
+- yiisoft/form ^1.5, yiisoft/form-model ^1.1, yiisoft/validator ^2.6,
+  yiisoft/widget ^2.2
+- blackcube/html ^2.0, blackcube/bridge-form-model ^2.0
 
 ## What it is
 
@@ -92,7 +93,8 @@ sets `IdGenerator::$useSeed = false` at bootstrap.
 
 ## Styling the fields
 
-Each styling hook is a `protected` method returning an empty array. A project
+Each styling hook is a `protected` method returning an empty array (or an
+empty string). A project
 sets its classes by inheriting:
 
 ```php
@@ -105,10 +107,11 @@ class Input extends \Blackcube\BridgeForm\Field\Input
 }
 ```
 
-In `Input`, `Select`, `Checkbox` and `Upload`, when the call sets its own
-classes, `inputClass()`, `class()`, they replace the ones of the component;
-`Textarea` always keeps the ones of the component and adds the call's; the
-adding setters add to them.
+In `Input`, `class()`, `inputClass()` and `addInputClass()` replace the
+classes of the component and `addClass()` adds to them. In `Select`,
+`Checkbox` and `Upload`, `inputClass()` and `addInputClass()` replace them,
+and `class()` drops them without adding its own. `Textarea` always keeps the
+ones of the component and adds the call's.
 
 The fields that go beyond native HTML, an icon inside the field, a search
 panel, a drop zone, are built the same way: inherit and render your own. That

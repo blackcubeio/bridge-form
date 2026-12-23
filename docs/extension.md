@@ -311,7 +311,7 @@ namespace App\Form;
 use Blackcube\BridgeForm\ValidationRulesEnricher as BaseValidationRulesEnricher;
 use Yiisoft\Form\Field\Text;
 
-final class ValidationRulesEnricher extends BaseValidationRulesEnricher
+class ValidationRulesEnricher extends BaseValidationRulesEnricher
 {
     protected const INPUT_EQUIVALENTS = [
         ...parent::INPUT_EQUIVALENTS,
