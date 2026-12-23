@@ -9,7 +9,7 @@ use Yiisoft\Validator\Rule\Length;
 use Yiisoft\Validator\Rule\Required;
 use Yiisoft\Validator\RulesProviderInterface;
 
-final class ProfileForm extends FormModel implements RulesProviderInterface
+class ProfileForm extends FormModel implements RulesProviderInterface
 {
     public function __construct(
         private string $name = '',

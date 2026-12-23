@@ -9,8 +9,8 @@ composer require blackcube/bridge-form
 ## Requirements
 
 - PHP 8.2+
-- `blackcube/bridge-form-model ^1.0`
-- `blackcube/html ^1.0`
+- `blackcube/bridge-form-model ^2.0`
+- `blackcube/html ^2.0`
 - `yiisoft/form ^1.5`
 - `yiisoft/form-model ^1.1`
 - `yiisoft/validator ^2.6`

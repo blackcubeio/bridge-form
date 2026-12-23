@@ -24,7 +24,14 @@ echo Input::create($model, 'email')->email()->render();
 
 - One hook per visual part, all `protected`, all returning `[]` or `''` here: `fields.md` lists them field by field.
 - `create()` and `widget()` build `static`: `Input::create()` on the subclass returns the subclass; the fluent methods return `static`.
-- The caller keeps the last word: `class()` / `inputClass()` / `buttonClass()` replace the component classes (`$classesReplaced`, `src/Traits/AttributesTrait.php:40`, `src/Field/AbstractButton.php:95`), the adding setters add.
+- The caller keeps the last word (`$classesReplaced`, `src/Traits/AttributesTrait.php:40`, `src/Field/AbstractButton.php:95`):
+
+| Field | Replace the component classes | Add to them |
+|---|---|---|
+| `Input` | `class()`, `inputClass()`, `addInputClass()` | `addClass()` |
+| `Select`, `Checkbox`, `Upload` | `inputClass()`, `addInputClass()`; `class()` drops them without adding its own | — |
+| `Textarea`, `Toggle`, `Radio`, `Label` | — | `class()`, `addClass()` |
+| `Button`, `SubmitButton`, `ResetButton` | `class()`, `buttonClass()` | `addClass()`, `addButtonClass()` |
 - A field that goes beyond native HTML — an icon inside the input, a drop zone, a search panel — overrides `generateInput()` and renders its own markup with `Blackcube\Html\Html`; the yiisoft parts (label, hint, error, container) stay.
 
 ## 2. `Elastic`
@@ -73,11 +80,11 @@ The return types of the factories are the bridge-form classes: the styled field 
 
 ## 3. The required mark
 
-`AbstractField::setRequiredConfig(new RequiredConfig(' *'))` once at bootstrap; every field and the standalone `Label` carry it. The label of a yiisoft part is rendered from its content alone (`renderLabel()` is `final` in `InputField`), hence the mark is appended to the content (`src/Field/AbstractField.php:154-168`).
+`AbstractField::setRequiredConfig(new RequiredConfig(' *'))` once at bootstrap; every field built with `create()` and the standalone `Label` carry it. The label of a yiisoft part is rendered from its content alone (`renderLabel()` is `final` in `InputField`), hence the mark is appended to the content (`src/Field/AbstractField.php:154-168`).
 
 ## 4. What does not extend
 
-- The yiisoft/form bases are not copied: what they lock stays locked (`renderLabel()`, the private part attributes of `PartsField` — reached through `hintConfig()`, `errorConfig()`, `labelConfig()` as `fieldParts()` does).
+- The yiisoft/form bases are not copied: what they lock stays locked (`renderLabel()`, the private part attributes of `PartsField` — reached through `labelConfig()`, `hintConfig()`, `errorConfig()`; `fieldParts()` uses the last two).
 - `AttributesTrait::$tagAttributes` and `WrapperAttributesTrait::$wrapperAttributes` are `private`: read them with `getTagAttributes()` / `getWrapperAttributes()`, merge with `prepareTagAttributes()` / `prepareWrapperAttributes()`.
 - `Radio`, `Label`, `ButtonGroup` are `Yiisoft\Widget\Widget`, not fields: no `create()`, no parts.
 - `RenderViewTrait::renderView()` looks for `src/Views/<name>.php` inside this package (`src/Traits/RenderViewTrait.php:34`); a package that uses it carries its own copy of the trait with its own views directory.

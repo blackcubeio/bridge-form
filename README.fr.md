@@ -16,9 +16,10 @@ composer require blackcube/bridge-form
 
 ## Prérequis
 
-- PHP 8.2
-- yiisoft/form, yiisoft/form-model, yiisoft/widget
-- blackcube/html, blackcube/bridge-form-model
+- PHP ^8.2
+- yiisoft/form ^1.5, yiisoft/form-model ^1.1, yiisoft/validator ^2.6,
+  yiisoft/widget ^2.2
+- blackcube/html ^2.0, blackcube/bridge-form-model ^2.0
 
 ## Ce que c'est
 
@@ -29,7 +30,9 @@ rendre.
 
 Il ne rend que du natif : un `input`, un `textarea`, un `select` avec ses
 `optgroup`, une case à cocher, un bouton radio, un champ de fichier. Aucune
-classe CSS, aucune icône, rien de dessiné.
+classe CSS, aucune icône, rien de dessiné, sauf `Radio` avec une description,
+qui pose `relative flex items-start`, `flex h-6 items-center` et
+`ml-3 text-sm/6` sur ses conteneurs.
 
 ```
 blackcube/html                les balises
@@ -69,8 +72,8 @@ une règle et un attribut est celle de `yiisoft/form-model` ; un attribut posé
 par l'appel l'emporte sur celui que donnent les règles.
 
 Dans une liste, `RadioList` ou `CheckboxList`, chaque item prend un
-identifiant que yiisoft génère à partir de celui du champ
-(`Html::generateId()`). Une application qui veut des identifiants qui se
+identifiant que `Blackcube\Html\IdGenerator` génère à partir de celui du
+champ (`Html::generateId()`). Une application qui veut des identifiants qui se
 suivent, 1, 2, 3, pose `IdGenerator::$useSeed = false` au démarrage.
 
 ## Les champs
@@ -94,7 +97,7 @@ suivent, 1, 2, 3, pose `IdGenerator::$useSeed = false` au démarrage.
 ## Habiller les champs
 
 Chaque point d'habillage est une méthode `protected` qui retourne un tableau
-vide. Un projet pose ses classes en héritant :
+vide (ou une chaîne vide). Un projet pose ses classes en héritant :
 
 ```php
 class Input extends \Blackcube\BridgeForm\Field\Input
@@ -106,8 +109,11 @@ class Input extends \Blackcube\BridgeForm\Field\Input
 }
 ```
 
-Si l'appel pose ses propres classes, `inputClass()`, `class()`, elles
-remplacent celles du composant ; les setters d'ajout s'y ajoutent.
+Dans `Input`, `class()`, `inputClass()` et `addInputClass()` remplacent les
+classes du composant et `addClass()` s'y ajoute. Dans `Select`, `Checkbox` et
+`Upload`, `inputClass()` et `addInputClass()` les remplacent, et `class()` les
+retire sans poser les siennes. `Textarea` garde toujours celles du composant
+et y ajoute celles de l'appel.
 
 Les champs qui vont plus loin que le natif, une icône dans le champ, un
 panneau de recherche, une zone de dépôt, se construisent de la même façon :

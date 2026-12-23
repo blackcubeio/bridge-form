@@ -226,6 +226,9 @@ to render an editor, and the class hooks for the block.
 
 The return types are the classes of this package: the styled field extends the matching one.
 
+`extractItems(array $meta): array` gives the options of the list fields, `value => title`; override it to translate
+the titles.
+
 ```php
 namespace App\Form;
 
@@ -308,7 +311,7 @@ namespace App\Form;
 use Blackcube\BridgeForm\ValidationRulesEnricher as BaseValidationRulesEnricher;
 use Yiisoft\Form\Field\Text;
 
-final class ValidationRulesEnricher extends BaseValidationRulesEnricher
+class ValidationRulesEnricher extends BaseValidationRulesEnricher
 {
     protected const INPUT_EQUIVALENTS = [
         ...parent::INPUT_EQUIVALENTS,

@@ -54,7 +54,7 @@ A checkbox drawn as a switch: template `{input}\n{label}\n{hint}\n{error}`, no i
 
 `Button`, `SubmitButton`, `ResetButton` set `getType()`. The button tag is assembled in `generateInput()` (`:243-277`) from `Html::button()` or the tag given to `button(?Button)`: `buttonAttributes()`, `addButtonAttributes()`, `buttonId()`, `buttonClass(...)` (replaces, sets `$classesReplaced`), `addButtonClass(...)`, `name()`, `value()`, `ariaDescribedBy()`, `ariaLabel()`, `autofocus()`, `tabIndex()`, `disabled()`, `form()`, `text()`, `icon(name, type)`, `badge(int)`, `outline()`, `ghost()`, `inverse()`; `fieldData()`. Content = `renderBeforeText()` + encoded text + `renderAfterText()` (`:300-324`). Hooks: `prepareClasses()`, `iconClasses()`, `badgeClasses()`, `getColorClasses()`, `getSizeClasses()`, `roundedClass()`, `renderBeforeText()`, `renderAfterText()`.
 
-`ButtonGroup` (`src/Field/ButtonGroup.php`) — a `Widget`: `addButton(Widget|Tag)` takes a form button (a `Yiisoft\Widget\Widget`) or an anchor (a `Blackcube\Html\Tag\Base\Tag`), `buttons(array)`; `renderButton()` per position calls `class(...)` and `render()` on each item. Hooks: `itemClasses()`, `getRingColorClass()`, `getHoverColorClass()`, `getTextColorClass()`, `prepareClasses()`.
+`ButtonGroup` (`src/Field/ButtonGroup.php`) — a `Widget`: `addButton(Widget|Tag)` takes a form button (a `Yiisoft\Widget\Widget`) or an anchor (a `Blackcube\Html\Tag\Base\Tag`), `buttons(array)`; `renderButton()` per position calls `class(...)` on each item when `itemClasses()` is not empty, then `render()`. Hooks: `itemClasses()`, `getRingColorClass()`, `getHoverColorClass()`, `getTextColorClass()`, `prepareClasses()`.
 
 ## 11. `ValidationRulesEnricher` (`src/ValidationRulesEnricher.php`)
 

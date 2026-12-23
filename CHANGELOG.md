@@ -2,9 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
-
-## [2.0.0] - 2026-12-22
+## [2.0.0] - 2026-12-23
 
 ### Added
 
@@ -14,6 +12,9 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - The major version follows the Blackcube 2.0.0 packages.
+- `Field\Elastic::extractItems()` is `protected`: an interface package overrides it to translate the titles of the
+  list options.
+- Requires `blackcube/bridge-form-model` and `blackcube/html` `^2.0`.
 - Declares the packages its code uses and used to receive through other dependencies: `yiisoft/validator`.
 
 ### Fixed
