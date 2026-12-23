@@ -70,6 +70,9 @@ fields, and `options` (an object) for the editor options.
 | `files` | `makeUpload()` with `multiple()` |
 | anything else (`radio` included) | `makeInput()` with the `text` type |
 
+The options of the three list fields come from `extractItems(array $meta): array`, `protected`: each `items` entry
+with a `value` and a `title` gives `value => title`. A package that translates the titles overrides it.
+
 Every field is wrapped in a `div` (the block), which takes the classes of `blockClasses()`.
 
 The `items` become value ⇒ label pairs: each entry with both a `value` and a `title` gives `value ⇒ title`.
